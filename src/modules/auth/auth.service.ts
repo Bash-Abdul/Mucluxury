@@ -1,4 +1,4 @@
-import { createUser, findUserByEmail } from "./auth.repository.js";
+import { createUser, findUserByEmail, insertToken } from "./auth.repository.js";
 import { conflict } from "../../utils/AppError.js";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
@@ -32,8 +32,10 @@ export async function createUserService(email: string, password: string){
 
      const hashedRefreshToken = await argon2.hash(refreshToken)
 
-      await query(  `INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)`,
-      [create.id, hashedRefreshToken, new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)])
+     await insertToken(create.id, hashedRefreshToken)
+
+      // await query(  `INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)`,
+      // [create.id, hashedRefreshToken, new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)])
 
       return {
         accessToken, refreshToken, user: create

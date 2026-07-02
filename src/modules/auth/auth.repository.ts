@@ -18,3 +18,9 @@ export async function createUser(email: string, passwordHash: string){
 
     return result.rows[0];
 }
+
+
+export async function insertToken(userId: string, hashedRefreshToken: string){
+          await query(  `INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)`,
+      [userId, hashedRefreshToken, new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)])
+}
